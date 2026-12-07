@@ -86,6 +86,10 @@ node --check lib/index.js
 
 确认当前实际运行的版本：`curl "http://127.0.0.1:<端口>/plugins/??dsh-model-fold/client.js"` 看 `MF_VERSION`，或看启动日志里的 `host half mounted (v1.0.25)`。
 
+## 贡献者
+
+- [@edisonzerolam](https://github.com/edisonzerolam)：[issue #2](https://github.com/loyalchiiina/dsh-model-fold/issues/2) 报告 hero 态「选择工作区」被误接管，并给出完整定位（`isModelTriggerBtn` 判据②）与修复方案 —— 1.0.27 的修复由其实测思路落地。
+
 ## License
 
 MIT

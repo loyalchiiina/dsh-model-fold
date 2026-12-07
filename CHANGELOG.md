@@ -1,3 +1,17 @@
+## 1.0.27 — 2026-12-08
+
+修复 issue #2（报告人 edisonzerolam —— 感谢 @edisonzerolam 提供完整定位与修复方案，1.0.27 按其实测思路落地）：hero 态（新建会话 / 未选模型）下「选择工作区」按钮被误接管，点击弹出模型级联
+
+- 根因：`isModelTriggerBtn` 的判据② 原为 `menus.length === 1 → return true`（composer 里只有一个 `aria-haspopup="menu"` 按钮就认定是模型钮）。hero 态 composer 里恰好只有「选择工作区」一个菜单钮 → 判据② 命中 → `onDocModelTriggerDown` 在捕获期 `stopPropagation()` 掐掉官方事件并打 `data-mf-model-opening="1"` → 官方工作区菜单永远打不开。
+- 修复 ①：新增 `isWorkspaceChipBtn(el)`，按文案排除工作区/目录类按钮（选择工作区 / 切换工作区 / 更改工作区 / 选择目录 / 选择文件夹 / Select workspace / Choose workspace / Change workspace / Select a folder / Select folder），`isModelTriggerBtn` 命中即返回 false。
+- 修复 ②：判据② 改为计数版 —— 遍历 composer 内所有菜单钮，跳过自身与祖先关系、跳过内部带 `[data-provider-id][data-model-id]` 的按钮、跳过 `isWorkspaceChipBtn` 命中项，只有「别的候选数为 0」才算唯一，再走原有 ②'（findModelTrigger 一致性）与文案正则兜底。
+- 影响面：有模型数据的正常态行为不变（候选钮自带模型数据 → 永远有别的候选）；hero 态工作区钮不再被接管。
+- 验证（无头 CDP 探针，注入本插件 client.js + 桩 ctx，1 provider × 1 model，composer 内仅「选择工作区」钮）：
+  - 1.0.26 前置版本：`mousedown` 冒泡未到达（事件被捕获期吞掉）、`data-mf-model-opening="1"` → 复现 #2。
+  - 1.0.27：`mousedown` 正常冒泡到达、无 `data-mf-model-opening`；且 `isModelTriggerBtn(工作区钮)=false`、`isWorkspaceChipBtn(工作区钮)=true`。
+  - 正向回归：composer 内同时存在「工作区钮 + 带模型数据的模型钮」时，`isModelTriggerBtn(模型钮)=true` 且其 `mousedown` 被捕获期拦截（冒泡未到达），`isModelTriggerBtn(工作区钮)=false` 且工作区钮冒泡正常。
+- `__test` 暴露表新增 `isModelTriggerBtn` / `canOwnModelMenu` / `isWorkspaceChipBtn` 三项（仅当外部置位 `window.__DSH_MODEL_FOLD_TEST__` 时生效，生产惰性）。
+
 ## 1.0.26 — 2026-11-26
 
 性能：原生浮层 300ms 级 DOM 写入收敛
