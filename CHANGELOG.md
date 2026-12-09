@@ -1,3 +1,34 @@
+## 1.0.30 — 2026-12-09
+
+按 issue #2 报告人 edisonzerolam 的**结构判据**彻底收口 hero 态误接管（1.0.27 只做了他三条建议里的第③条，还把第①条判据改窄成开头锚定正则，第②条整条漏掉 —— 这就是「按下葫芦浮起瓢」的根因）。
+
+- 根因（本机 asar 抽官方 EmptyHero.tsx 核实）：WorkspaceChip 的 ria-label **恒为** 	('hero.chooseWorkspace')（占位文案「选择工作区」），而可见 	extContent 是**工作区名**（如「默认工作区」）。所以任何「只认可见文案」的判据，在已选工作区时必然漏判。
+- 修复：isWorkspaceChipBtn 升级为**三重判据**（任一成立即判为工作区胶囊，与可见文案解耦）：
+  - ① ria-label / ria-labelledby 含「工作区 / workspace」—— 最稳，官方按钮恒带此 aria-label；
+  - ② class 含 workspace（CSS module 形如 _workspace_hash / HeroShell_workspace__xxx）；
+  - ③ 可见文案 / 	itle 含「工作区 / workspace」；
+  - 负向兜底：ria-label 含「模型 / model / 推理 / effort」的一律不判为工作区钮（防模型钮被误吃）；④ 仍保留「选择目录 / 选择文件夹」占位兜底。
+- 影响面：已选模型路径不变；hero 态「默认工作区」「助手」「模型」三钮各自只出各自菜单。
+- 验证：
+ode --check 通过；无 BOM；desktop 实装 SHA256 与源码一致；hero 态三钮点击互不串台。
+## 1.0.29 — 2026-12-09
+
+修复 1.0.28 引入的回归：hero 态点「默认工作区」（工作区胶囊）又弹出模型级联。
+
+- 根因：1.0.28 的 `isWorkspaceChipBtn` 正则 `^(选择工作区|切换工作区|…)` 锚定开头，而真实按钮文案是「默认工作区」（前缀是工作区名，不是「选择」）→ 不命中 → 工作区胶囊被 `isModelTriggerBtn` 判据② 当成唯一模型钮 → 点击被劫持弹级联。（1.0.27 同样有此锚定缺陷，只是当时 hero 态按钮恰好是「选择工作区」占位文案才没暴露。）
+- 修复 ①：`isWorkspaceChipBtn` 改为「文案含『工作区 / workspace』即判为工作区胶囊」（工作区按钮文案必含其一；模型按钮是模型名/「请选择模型」，预设胶囊是预设名，均不含「工作区」）。
+- 修复 ②：`isModelTriggerBtn` 在 `others>0` 分支加文案硬判据 —— 只有文案是模型占位（请选择模型/未选模型/Select a model…）才继续走 ②'，否则直接返回 false，彻底堵住「工作区+助手」并存时把非模型钮误判为模型钮。
+- 影响面：已选模型（按钮带模型数据）路径不变；hero 态「默认工作区」「助手」两个胶囊都不再被接管。
+- 验证：`node --check` 通过；无 BOM；desktop 实装 SHA256 与源码一致；hero 态点工作区只出工作区菜单、点助手只出预设菜单、点模型钮才出级联。
+## 1.0.28 — 2026-12-09
+
+修复 issue #2 的**二次形态**：hero 态（新建工作区 / 未选模型）点「助手」（agent-preset 预设胶囊）也弹出模型级联面板。
+
+- 根因：1.0.27 只排除了「选择工作区」，但 hero 态 composer 里还有「助手」预设胶囊，它同样是 `aria-haspopup="menu"` 按钮、不含 `[data-provider-id][data-model-id]`、也不匹配工作区文案 → `isModelTriggerBtn` 判据②「除自身外没有别的模型候选菜单钮」把它当成唯一模型钮 → `onDocModelTriggerDown` 捕获期 `stopPropagation()` 掐掉预设菜单的 mousedown、`onDocCascadeClick` 捕获期 `toggleCascade` 弹出模型级联（用户截图即此）。同时 `findModelTrigger` 的 `return btns[0]` 回退把胶囊/关闭逻辑也指向了预设钮，`dismissOfficialModelMenu` 会去点预设钮把它关掉。
+- 修复 ①：新增 `isPresetChipBtn(el)` —— 与「选择工作区」胶囊同排（父级相同或父级的父级相同）且无模型数据，或（有 svg 图标 + title=seatHint 且文案非模型占位）即判为预设胶囊；`isModelTriggerBtn` 命中即返回 false，判据② 计数时也跳过预设胶囊。
+- 修复 ②：`findModelTrigger` 去掉 `return btns[0]` 的无条件回退 —— 未选模型时只在「排除工作区/预设胶囊后恰好剩一个菜单钮」才认它，否则返回 null，胶囊与关闭逻辑都不再指向错误按钮。
+- 影响面：已选模型（按钮带模型数据）路径完全不变；hero 态「选择工作区」「助手」两个胶囊都不再被接管，点它们只出各自的官方菜单。
+- 验证：`node --check` 通过；无 BOM；desktop profile 实装 SHA256 与源码一致；真实 UI（hero 态）点「助手」只出预设菜单、点模型钮只出级联（详见交付说明）。
 ## 1.0.27 — 2026-12-08
 
 修复 issue #2（报告人 edisonzerolam —— 感谢 @edisonzerolam 提供完整定位与修复方案，1.0.27 按其实测思路落地）：hero 态（新建会话 / 未选模型）下「选择工作区」按钮被误接管，点击弹出模型级联
