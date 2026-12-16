@@ -1,3 +1,13 @@
+## 1.0.31 — 2026-12-16
+
+修复 issue #3 / #4：无 baseURL 来源的模型「测活」永远报 0/N「无可用 baseURL」。
+
+- 根因：客户端只读 llm-pi-ai 配置的 providers[provider].baseURL 来拼直连请求；DeepSeek Account 等来源不在该配置里（凭据由宿主运行时按路由解析、OAuth 轮换），被写死 NO_BASEURL，永远测不了。
+- 修复（lib/client.js）：仅来源有显式 http(s) baseURL 才走原直连测活；其余来源交给宿主 `POST /plugin/dsh-model-fold/probe`，由新增的 ctx.llm.stream 通用路由测活（ctx.llm.listProviders() 校验 provider → llm.stream({provider, model, maxTokens:1, temperature:0, tools:[]}) → 看 finish chunk），不解析凭据、不发直连 HTTP。
+- 修复（lib/index.js）：新增 streamProbe()，12s 超时 + AbortController、客户端断开即 abort、错误文字脱敏；并声明 export const inject = ["llm"] 才能访问 ctx.llm（缺 inject 会报 cannot get property "llm" without inject）。
+- 验证：node --check 通过、无 BOM；隔离 fixture 单测通过；desktop 真实 profile 安装 1.0.31，HMR 重新组合后 DeepSeek Account 两模型测活成功（deepseek-flash / deepseek-v4-pro：ok:true，code:OK，message:OK，keySource:runtime）。
+- 文档：README 中英文功能描述着重强调「一键打开 DSH 设置界面模型的识图与思考开关，多模型来源不需要逐个模型设置」；首图与截图区换成 1.0.31 实机演示 GIF（screenshots.json 唯一首张），旧 4 张 PNG 截图删除；适配 DSH 内核 0.3.0-rc.2。
+
 ## 1.0.30 — 2026-12-09
 
 按 issue #2 报告人 edisonzerolam 的**结构判据**彻底收口 hero 态误接管（1.0.27 只做了他三条建议里的第③条，还把第①条判据改窄成开头锚定正则，第②条整条漏掉 —— 这就是「按下葫芦浮起瓢」的根因）。

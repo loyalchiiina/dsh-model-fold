@@ -1,15 +1,15 @@
 # dsh-model-fold
 
-> **功能描述**：三级级联模型面板（来源 → 模型 → 思考强度），支持识图与思考强度一键开关、内置「启用智能体团队协作」开关、能力图标，以及逐模型真实测活并把结果持久化保存。适配 DSH 内核 0.2.2-rc.1。
+> **功能描述**：三级级联模型面板（来源 → 模型 → 思考强度），**一键打开 DSH 设置界面模型的识图与思考开关——多模型来源时不需要逐个模型设置**；内置「启用智能体团队协作」开关、能力图标，以及逐模型真实测活并把结果持久化保存。适配 DSH 内核 0.3.0-rc.2。
 >
-> **English**: Three-column cascade model picker (provider to model to reasoning effort) with one-click image and reasoning switches, a built-in teammate toggle, capability icons, and real per-model availability probes whose results persist across restarts. Adapts DSH kernel 0.2.2-rc.1.
+> **English**: Three-column cascade model picker (provider → model → reasoning effort) with a one-click switch to turn on model image and reasoning settings in the DSH settings page — no need to configure models one by one even across multiple model providers — plus a built-in teammate toggle, capability icons, and real per-model availability probes whose results persist across restarts. Adapts DSH kernel 0.3.0-rc.2.
 
 
 **给 DSH 的模型选择器换成「来源 / 模型 / 强度」三级级联面板。** 不再一条长列表翻到底，也不再打开官方模型菜单。
 
 **A three-column cascade model picker for DeepSeek Harness (DSH): provider → model → reasoning effort, with one-click capability switches and real per-model availability probes.**
 
-![测活结果](docs/images/cascade-probe.png)
+![一键打开 DSH 设置界面模型的识图与思考开关](docs/images/model-fold-1.0.31-demo.gif)
 
 ## 这次大更新做了什么
 
@@ -26,13 +26,9 @@
 
 ## 截图
 
-| 测活结果 | 关闭识图 + 思考 |
-|---|---|
-| ![测活结果](docs/images/cascade-probe.png) | ![关闭识图+思考](docs/images/cascade-close.png) |
+![一键打开 DSH 设置界面模型的识图与思考开关](docs/images/model-fold-1.0.31-demo.gif)
 
-| 官方设置里的对应开关 | 关闭后图标消失 |
-|---|---|
-| ![模型设置](docs/images/model-settings.png) | ![关闭后](docs/images/cascade-after-close.png) |
+录屏演示：多个模型来源的模型列表里，一键打开 DSH 设置界面模型的识图与思考开关，不需要逐个模型设置。
 
 ## 安装
 
