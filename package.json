@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-fold",
-  "version": "1.0.31",
+  "version": "1.0.32",
   "description": "三级级联模型面板：来源 / 模型 / 强度三列并排；一键打开 DSH 设置界面模型的识图与思考开关，多模型来源时不需要逐个模型设置；内置「启用智能体团队协作」开关，逐模型真实测活并持久化结果。| A three-column cascade model picker for DSH: provider → model → reasoning effort, with a one-click switch to turn on model image and reasoning settings in the DSH settings page (no need to configure models one by one across multiple model providers), a built-in teammate toggle, real per-model availability probes with persisted results.",
   "type": "module",
   "main": "./lib/index.js",

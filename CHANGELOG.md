@@ -1,3 +1,10 @@
+## 1.0.32 — 2026-12-16
+
+修复 issue #3 报告人反馈的两个小问题（1.0.31 实测通过后补充）：
+
+- 修复（lib/client.js）：版本常量 `MF_VERSION` 仍写死 `1.0.30`，与 package.json / npm 实际版本不同步；现改为 `1.0.32`，并新增单测锁定 `MF_VERSION` 与 package.json version 一致，防止后续再漏。
+- 修复（lib/client.js）：`model-fold-probe.json` 会保留已从当前模型目录移除的旧测活记录（如 `openai-codex::gpt-6.2-astra` 的 2026-12-11 `NO_BASEURL`）；新增 `pruneProbeResults()`，在读取测活结果时以当前 groups 的 `provider::model` 为白名单清理失效键，并回写本地/宿主。空分组不执行清理，避免目录未加载时误删。
+
 ## 1.0.31 — 2026-12-16
 
 修复 issue #3 / #4：无 baseURL 来源的模型「测活」永远报 0/N「无可用 baseURL」。

@@ -2,6 +2,6 @@
   "name": "dsh-model-fold",
   "meta": {
     "title": "Model Fold",
-    "description": "v1.0.31 · Three-column cascade model picker (provider → model → reasoning effort). One click turns on model image and reasoning settings in the DSH settings page — no need to configure models one by one across multiple model providers. Also includes capability icons and real per-model availability probes with persisted results. Adapts DSH kernel 0.3.0-rc.2."
+    "description": "v1.0.32 · Three-column cascade model picker (provider → model → reasoning effort). One click turns on model image and reasoning settings in the DSH settings page — no need to configure models one by one across multiple model providers. Also includes capability icons and real per-model availability probes with persisted results. Adapts DSH kernel 0.3.0-rc.2."
   }
 }

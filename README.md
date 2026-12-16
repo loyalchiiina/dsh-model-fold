@@ -67,7 +67,8 @@ dsh plugin add dsh-model-fold
 
 ## 兼容
 
-- 需 DSH ≥ 0.1.7-rc.1（0.x 内核线；本版在 desktop profile 实测可用，web 同为 0.x 内核）
+- 需 DSH ≥ 0.1.7-rc.1（0.x 内核线）；本版适配最新官方内核 **0.3.0-rc.2**（`@deepseek-ai/dsh` npm `latest`/`next`），在 desktop profile 实测可用，web 同为 0.x 内核
+- 最新官方内核核对：`@deepseek-ai/dsh` `0.3.0-rc.2`（npm dist-tags `latest`/`next`，2026-12-16 核对）
 - Node.js ≥ 18
 - 宿主侧需要 `webServer` 服务（DSH 默认提供）
 
