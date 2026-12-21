@@ -1,3 +1,14 @@
+## 1.0.33 — 2026-12-21
+
+修复 issue #5（wait-more）：每次重启后第一次打开级联面板会卡几秒（之后正常）。
+
+- 根因（lib/client.js）：`cascadeModelColWidth()` 对每个来源的每个模型新建探针 div 并 `getBoundingClientRect()` 实测文本宽度，每次触发强制同步布局（forced reflow）。用户目录含 agent2api 等来源合计 300+ 模型 → 首次打开 300+ 次 reflow → 卡数秒；结果缓存进 `MODEL_COL_W`，故只有重启/冷启动后第一次卡。`cascadeEffortColumnWidth()` 同一逐标签写法（档位少、影响小）。该函数自 v1.0.16 引入，初版 v1.0.0 无此函数（模型列固定宽），故初版不卡。
+- 修复①：新增 `mfMeasureTextWidth()` 用 `Canvas.measureText()` 批量量宽（纯字体度量、零回流），`cascadeModelColWidth()` / `cascadeEffortColumnWidth()` 改用它，Canvas 不可用时回退按字符估算；列宽公式与旧版完全一致（`Math.max(268, ceil+92)` / `Math.max(60, min(180, ceil+56))`），观感不变。
+- 修复②：列宽结果按「字体族 + 面板内宽 + 模型数 + 最长名字符数」指纹缓存进 localStorage，重启后首次命中即免算。
+- 修复③：`openCascade` 把 `loadProbeResults()` 改为 `setTimeout(…,0)` 延后到首帧之后。
+- 修复④：删除 openCascade 内重复的第二处 `refreshCascadeCaps()`；模型目录未就绪（分组空）时不再静默 return（像卡死），改为显示「正在加载模型列表…」并主动 `catalog.load()` + 最多 15×150ms 重试。
+- 验证：`node --check` 通过、无 BOM；从 client.js 抽取新函数在桩环境对 300 模型实测：旧写法 `getBoundingClientRect` 300 次 → 新写法 0 次；列宽 465px 与旧版完全相等；同会话第二次与模拟重启首次均 0 次。
+
 ## 1.0.32 — 2026-12-16
 
 修复 issue #3 报告人反馈的两个小问题（1.0.31 实测通过后补充）：
