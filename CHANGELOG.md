@@ -1,3 +1,20 @@
+## 1.0.44 — 2026-12-29
+
+修复升级后旧缓存把档位卡成「无档」：缓存键升级为 v2。
+
+- lib/client.js：`dsh-model-fold-source-efforts` → `dsh-model-fold-source-efforts-v2`。1.0.42 写入的旧缓存（`models:{}` 且无 `incomplete` 标记）在 6 小时内会让已读到的档位被判定为无档、且不触发刷新；换新键后旧缓存自动作废，首次打开即重新按来源读取。
+
+## 1.0.43 — 2026-12-29
+
+修复 issue #6 报告人回归发现的 6 个问题（1 高 4 中 1 低）。
+
+- 【高】lib/index.js `bootstrapMagpieEfforts`：不再覆盖已有 `reasoningEfforts`（含显式 `false` / 两档 / 空对象），只对完全没有该字段的模型补默认五档。
+- 【中】lib/client.js `commitEffort` / `cascadeSelect`：提交前校验补全——`declared:false` 或声明为空数组时也一律拦截，不再只在「有列表但不含」时拦截。
+- 【中】lib/client.js `sourceEffortsFor` / `effortStatus*`：读取时校验 6h TTL，过期不再当有效档显示；状态文案区分「读取」与「无档」。
+- 【中】lib/client.js 一键开启：`!declared` 时若配置残留旧版 7 档对象，清为 `false`。
+- 【低】lib/index.js `levelsFromSourceModel` / `resolveViaLlm`：对象形态档位支持 `value` 字段，字符串档位也能解析。
+- 【回归】lib/client.js `ensureSourceEfforts`：整源结果改为**合并写入**，不再整对象覆盖单模型结果；新增 `incomplete` 标记，`/models` 缺档且 `missing>40` 时不再误判「无档」。
+
 ## 1.0.42 — 2026-12-29
 
 强度列提示缩到 2 个字，避免被列宽截断。
