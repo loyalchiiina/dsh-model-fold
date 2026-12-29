@@ -1,3 +1,66 @@
+## 1.0.42 — 2026-12-29
+
+强度列提示缩到 2 个字，避免被列宽截断。
+
+- lib/client.js：`effortStatusText()` 统一为 2 字：`无档`（不支持/无档位）、`读取`（读取中）；完整说明仍在 `title` / `aria-label`。
+
+## 1.0.41 — 2026-12-29
+
+强度列提示再收口：已读到来源但该模型无档位 → 直接显示「不支持」。
+
+- lib/client.js：`effortStatusText/Title` 增加判断——来源缓存已存在（来源已成功读取）而该模型没有档位，判定为「不支持 / 该模型不支持思考档位」，不再显示「无档位」。
+
+## 1.0.40 — 2026-12-29
+
+强度列提示短化，不再被列宽截断成「该…」。
+
+- lib/client.js：新增 `effortStatusTitle()` 放完整说明；`effortStatusText()` 只返回短词：不支持 / 无档位 / 读取中。
+- lib/client.js：级联列提示行同时设置 `title` 与 `aria-label`。
+
+## 1.0.39 — 2026-12-29
+
+补上对内置来源的支持（官方 DeepSeek API / DeepSeek Account 这类）。
+
+- lib/client.js：`providerViewMap()` 不再只扫 llm-pi-ai 命名空间，改为扫所有含 providers 的命名空间。
+- lib/client.js：`ensureModelEfforts()` 不再要求来源有 http baseURL——单模型解析走宿主 `llm.resolveModelInfo`。
+- lib/client.js：`ensureSourceEfforts()` 遇到无 baseURL 来源不再直接标记「未提供」，交给单模型解析兜底。
+
+## 1.0.38 — 2026-12-29
+
+修复「有的来源能读出档位、有的没有」：官方类 provider 的 `/models` 不写 reasoning_levels。
+
+- lib/index.js：`/effort-levels` 在 `/models` 未声明档位时，对模型数 ≤40 的来源逐个调用适配器 `llm.resolveModelInfo(provider, model)`，取其 `reasoning.efforts` 作为回退；另支持 `{provider, models:[...]}` 单模型按需解析。
+- lib/client.js：新增 `ensureModelEfforts()`（按模型补问一次，缓存进同来源表，2 分钟冷却）。
+- lib/client.js：新增 `effortStatusText()`，区分「读取档位中…／该来源未提供档位信息／该模型不支持思考档位」。
+
+## 1.0.37 — 2026-12-29
+
+再修「打开模型面板卡顿」：恢复 1.0.33 那套 Canvas 量宽，彻底去掉强制回流。
+
+- lib/client.js：新增 `mfMeasureTextWidth()`（Canvas measureText，零回流）。
+- lib/client.js：`cascadeModelColWidth()` / `cascadeEffortColumnWidth()` 改用 Canvas 度量，替代逐条 probe div + getBoundingClientRect。
+
+## 1.0.36 — 2026-12-28
+
+修复 v1.0.35 两个问题：打开模型面板卡顿、强度列一直「读…」。
+
+- `providerViewMap()` 结果按 30s 缓存；`ensureSourceEfforts` 改为 setTimeout 异步触发、9s 超时、失败冷却 5 分钟；`cascadeEffortLabelSet()` 只扫当前来源。
+
+## 1.0.35 — 2026-12-28
+
+档位改为从「模型来源」真实读取。
+
+- lib/index.js：新增 `/plugin/dsh-model-fold/effort-levels`，请求 provider `GET {baseURL}/models`，解析 `reasoning_levels` / `supported_reasoning_levels`。
+- lib/client.js：新增来源档位缓存 `dsh-model-fold-source-efforts`（按 provider 指纹，TTL 6h）。
+- lib/client.js：级联列与浮层滑条只显示来源真实声明档位；未声明显示「读取档位中…／该来源未提供档位信息」。
+- lib/client.js：一键开启时来源未声明则**不写** reasoningEfforts。
+
+## 1.0.34 — 2026-12-28
+
+修复 issue #6：统一按 provider+model 读「真实声明档位」+ 指纹缓存。
+
+- lib/client.js：新增 `realEffortsFor(provider, model)` 与指纹缓存 `dsh-model-fold-effort-cache`；浮层滑条与级联列共用同一来源。
+- lib/client.js：`commitEffort()` 提交前防御，档位不在声明内则拦下，避免 `UNSUPPORTED_REASONING_EFFORT`。
 ## 1.0.33 — 2026-12-21
 
 修复 issue #5（wait-more）：每次重启后第一次打开级联面板会卡几秒（之后正常）。

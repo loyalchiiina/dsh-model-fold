@@ -1,6 +1,6 @@
 # dsh-model-fold
 
-> **功能描述**：三级级联模型面板（来源 → 模型 → 思考强度），**一键打开 DSH 设置界面模型的识图与思考开关——多模型来源时不需要逐个模型设置**；内置「启用智能体团队协作」开关、能力图标，以及逐模型真实测活并把结果持久化保存。适配 DSH 内核 0.3.0-rc.2。
+> **功能描述**：三级级联模型面板（来源 → 模型 → 思考强度），**一键打开 DSH 设置界面模型的识图与思考开关——多模型来源时不需要逐个模型设置**；内置「启用智能体团队协作」开关、能力图标，以及逐模型真实测活并把结果持久化保存。适配 DSH 内核 0.4.0-rc.1。
 >
 > **English**: Three-column cascade model picker (provider → model → reasoning effort) with a one-click switch to turn on model image and reasoning settings in the DSH settings page — no need to configure models one by one even across multiple model providers — plus a built-in teammate toggle, capability icons, and real per-model availability probes whose results persist across restarts. Adapts DSH kernel 0.3.0-rc.2.
 
@@ -16,7 +16,8 @@
 | 能力 | 说明 |
 |---|---|
 | **三级级联面板** | 左列来源、中列模型、右列强度，同一浮层并排展示，互不遮盖；点强度直接切换模型 + 档位 |
-| **识图 / 思考强度一键开关** | 「开启识图+思考」给全部模型补 `image` 与完整七档 `reasoningEfforts`；「关闭识图+思考」移除 `image`、把 `reasoningEfforts` 置 `false`，不需要逐个模型手点 |
+| **强度档位按来源真实声明** | 从各 provider 的 `/models` 读 `reasoning_levels`，缺失时回退适配器 `resolveModelInfo` 的 `reasoning.efforts`；按来源指纹缓存；来源未声明显示「无档」，不伪造 7/4 档 |
+| **识图 / 思考强度一键开关** | 「开启识图+思考」给全部模型补 `image`；思考档位按各模型来源真实声明的档位登记（来源没声明就不写，绝不再塞七档/四档）；「关闭识图+思考」移除 `image`、把 `reasoningEfforts` 置 `false` |
 | **模型能力图标** | 模型名后显示黑白图标：图片 = 图片设置已打开；大脑 = 思考强度已打开。只代表设置状态，不代表模型真实能力 |
 | **逐模型真实测活** | 「测活」对当前来源每个模型发一条 1-token 真实请求：绿色 ● 可用、红色 ✕ 不可用；状态栏实时显示进度 |
 | **测活结果持久化** | 结果写入 `~/.dsh/model-fold-probe.json`（`DSH_HOME` 可覆盖），关面板、重启 DSH 后仍在；重测自动覆盖 |
@@ -44,7 +45,7 @@ dsh plugin add dsh-model-fold
 1. 点输入框右下角的模型胶囊，打开三级面板。
 2. 左列选来源 → 中列选模型 → 右列选思考强度。
 3. 底部：
-   - **开启识图+思考**：给所有模型打开图片输入与完整思考档位；
+   - **开启识图+思考**：给所有模型打开图片输入，并按来源真实声明登记思考档位；
    - **关闭识图+思考**：关闭图片输入与思考档位；
    - **显示测活**：显示/隐藏上次测活结果；
 - **团队协作**：一键开/关当前会话的「智能体团队协作」（共享任务板），与官方模型菜单里的同名开关等效；
@@ -67,8 +68,8 @@ dsh plugin add dsh-model-fold
 
 ## 兼容
 
-- 需 DSH ≥ 0.1.7-rc.1（0.x 内核线）；本版适配最新官方内核 **0.3.0-rc.2**（`@deepseek-ai/dsh` npm `latest`/`next`），在 desktop profile 实测可用，web 同为 0.x 内核
-- 最新官方内核核对：`@deepseek-ai/dsh` `0.3.0-rc.2`（npm dist-tags `latest`/`next`，2026-12-16 核对）
+- 需 DSH ≥ 0.1.7-rc.1（0.x 内核线）；本版适配最新官方内核 **0.4.0-rc.1**（`@deepseek-ai/dsh` npm `latest`），在 desktop profile 实测可用
+- 最新官方内核核对：`@deepseek-ai/dsh` `0.4.0-rc.1`（npm dist-tag `latest`，2026-12-29 核对）
 - Node.js ≥ 18
 - 宿主侧需要 `webServer` 服务（DSH 默认提供）
 
