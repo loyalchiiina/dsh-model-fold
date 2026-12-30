@@ -1,3 +1,11 @@
+## 1.0.46 — 2026-12-30
+
+修复本地部署模型强度列仍显示七档（来源已声明三档也不生效）。
+
+- lib/client.js `realEffortsFor`：新增 `thinkingLevelMap` 优先解析——DSH 适配器 `resolveModelInfo` 返回的 `reasoning.thinkingLevelMap` 里非 `null` 的档位作为真实档位，再依次回退 `/models` 的 `reasoning_levels` 与目录 `efforts`，修掉「服务端只给三档、面板却列七档」。
+- lib/client.js 缓存键升级：`dsh-model-fold-effort-cache` → `dsh-model-fold-effort-cache-v2`，来源档位缓存 → `dsh-model-fold-source-efforts-v2-v2`，强制作废旧七档脏缓存并按来源重探 `/models`（旧缓存 6h TTL 内不会自动刷新，是本次现象的直接原因）。
+- `MF_VERSION` 1.0.46。
+
 ## 1.0.45 — 2026-12-29
 
 修复 issue #6 报告人回归时测出的 2 个缓存生命周期边界（非阻塞，均为缓存失效正确性）。
